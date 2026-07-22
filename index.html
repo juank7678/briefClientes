@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brief de Arquitectura Web</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #f8fafc;
+      color: #1a1a2e;
+      line-height: 1.6;
+    }
+    .brief-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .brief-header {
+      text-align: center;
+      margin-bottom: 32px;
+      padding-top: 16px;
+    }
+    .brief-header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #16213e;
+      margin-bottom: 6px;
+    }
+    .brief-header p {
+      color: #6b7280;
+      font-size: 14px;
+    }
+    .section-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #0f3460;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-icon {
+      width: 28px;
+      height: 28px;
+      background: #e0e7ff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fafafa;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+      background: #fff;
+    }
+    .form-group textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+    .hint {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+    .info-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #1e40af;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f3f4f6;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+    .checkbox-item:hover {
+      background: #e5e7eb;
+    }
+    .checkbox-item.selected {
+      background: #e0e7ff;
+      border-color: #6366f1;
+      color: #4338ca;
+      font-weight: 500;
+    }
+    .checkbox-item input {
+      display: none;
+    }
+    .progress-bar {
+      position: sticky;
+      top: 0;
+      background: #fff;
+      padding: 12px 0;
+      z-index: 10;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 20px;
+    }
+    .progress-track {
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      border-radius: 3px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+    .progress-text {
+      font-size: 12px;
+      color: #6b7280;
+      text-align: right;
+      margin-top: 4px;
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-top: 8px;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .btn-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+    }
+    .btn-submit:active {
+      transform: translateY(0);
+    }
+    .success-panel {
+      display: none;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 16px;
+      padding: 32px;
+      text-align: center;
+      margin-top: 20px;
+    }
+    .success-panel h2 {
+      color: #166534;
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+    .success-panel p {
+      color: #15803d;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .conditional-field {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .conditional-field.visible {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .file-upload-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .file-upload-row input[type="file"] {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px dashed #d1d5db;
+      border-radius: 10px;
+      background: #fafafa;
+      font-size: 13px;
+    }
+    .file-upload-row select {
+      width: 160px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    .btn-add-file {
+      padding: 8px 14px;
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #374151;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .btn-add-file:hover {
+      background: #e5e7eb;
+    }
+    .budget-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .budget-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .budget-row select {
+      padding: 10px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fafafa;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .budget-row .currency-select {
+      width: 90px;
+      flex-shrink: 0;
+    }
+    .budget-row .amount-select {
+      flex: 1;
+    }
+    .warning-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #92400e;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    @media (max-width: 600px) {
+      .two-col { grid-template-columns: 1fr; }
+      .file-upload-row { flex-direction: column; }
+      .file-upload-row select { width: 100%; }
+      .budget-row { flex-direction: column; align-items: stretch; }
+      .budget-row .currency-select { width: 100%; }
+    }
+  </style>
+<base target="_blank">
+</head>
+<body>
+
+<div class="brief-container">
+  <div class="brief-header">
+    <h1>🏗️ Brief de Arquitectura Web</h1>
+    <p>Cuestionario para definir el proyecto antes de la maquetación</p>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-text" id="progressText">0% completado</div>
+  </div>
+
+  <form id="briefForm" action="https://formspree.io/f/mvzebryg" method="POST">
+
+    <!-- SECCIÓN 1: IDENTIDAD -->
+    <div class="section-card">
+      <div class="section-title">
+        <div class="section-icon">🎯</div>
+        1. Identidad y Objetivos
+      </div>
+      <div class="form-group">
+        <label>Nombre de la marca / empresa *</label>
+        <input type="text" name="brand_name" required placeholder="Ej: Acme Solutions">
+      </div>
+      <div class="form-group">
+        <label>¿Cuál es el propósito principal del sitio? *</label>
+        <select name="purpose" required>
+          <option value="">Selecciona una opción</option>
+          <option value="vender">Vender productos (eCommerce)</option>
+          <option value="leads">Captar leads / clientes potenciales</option>
+          <option value="informar">Informar / blog institucional</option>
+          <option value="portafolio">Mostrar portafolio / trabajos</option>
+          <option value="app">Aplicación web / SaaS</option>
+          <option value="otro">Otro (especificar abajo)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Describe brevemente tu negocio y qué lo diferencia de la competencia</label>
+        <textarea name="business_desc" placeholder="Somos una consultora de marketing digital especializada en pymes..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>¿Tienes slogan, misión o valores clave?</label>
+        <input type="text" name="slogan" placeholder="Ej: Innovación accesible para todos">
+      </div>
+    </div>
+
+    <!-- SECCIÓN 2: PÚBLICO -->
+    <div class="section-card">
+      <div class="section-title">
+        <div class="section-icon">👥</div>
+        2. Público Objetivo
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label>Rango de edad principal</label>
+          <select name="audience_age">
+            <option value="">Seleccionar</option>
+            <option value="18-25">14 - 17 años</option>
+            <option value="18-25">18 - 25 años</option>
+            <option value="26-35">26 - 35 años</option>
+            <option value="36-50">36 - 50 años</option>
+            <option value="51-65">51 - 65 años</option>
+            <option value="65+">65+ años</option>
+            <option value="mixto">Mixto / todos</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ubicación geográfica</label>
+          <input type="text" name="audience_location" placeholder="Ej: Colombia, Latinoamérica, Global">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>¿Qué busca tu usuario al entrar al sitio? (intención principal)</label>
+        <textarea name="user_intent" placeholder="Ej: Comparar precios, solicitar una demo, leer artículos..."></textarea>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 3: CONTENIDO -->
+    <div class="section-card">
+      <div class="section-title">
+        <div class="section-icon">📄</div>
+        3. Contenido y Estructura
+      </div>
+      <div class="form-group">
+        <label>¿Qué secciones necesitas? (selecciona todas las que apliquen)</label>
+        <div class="checkbox-group" id="sectionsGroup">
+          <label class="checkbox-item"><input type="checkbox" name="sections" value="inicio"><span>Inicio</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="sections" value="nosotros"><span>Nosotros</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="sections" value="servicios"><span>Servicios</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="sections" value="productos"><span>Productos / Tienda</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="sections" value="portafolio"><span>Portafolio / Galería</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="sections" value="blog"><span>Blog / Noticias</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="sections" value="contacto"><span>Contacto</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="sections" value="faq"><span>FAQ</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="sections" value="testimonios"><span>Testimonios</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="sections" value="careers"><span>Trabaja con nosotros</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="sections" value="login"><span>Área de clientes / Login</span></label>
+          <label class="checkbox-item" data-other-sections="true"><input type="checkbox" name="sections" value="otro"><span>Otro</span></label>
+        </div>
+      </div>
+      <div class="conditional-field" id="sectionsOtherField">
+        <label>¿Qué otras secciones necesitas?</label>
+        <input type="text" name="sections_other_desc" placeholder="Ej: Galería de eventos, calculadora de cotizaciones, mapa de sucursales...">
+      </div>
+
+      <div class="form-group">
+        <label>¿Tienes el contenido (textos) ya redactado?</label>
+        <select name="content_ready" id="contentReady">
+          <option value="">Seleccionar</option>
+          <option value="si">Sí, todo listo</option>
+          <option value="parcial">Parcialmente (necesito ayuda)</option>
+          <option value="no">No, necesito redacción desde cero</option>
+        </select>
+      </div>
+      <div class="conditional-field" id="contentUploadField">
+        <div class="warning-box">
+          ⚠️ Los archivos adjuntos NO se envían por este formulario. Por favor, envía tus textos por email a <strong>jcguerrero500@gmail.com</strong> o por WhatsApp después de enviar este brief.
+        </div>
+      </div>
+
+      <!-- MATERIAL GRÁFICO -->
+      <div class="form-group">
+        <label>¿Tienes material gráfico propio? (logo, fotos, videos, iconos, etc.)</label>
+        <select name="graphics_ready" id="graphicsReady">
+          <option value="">Seleccionar</option>
+          <option value="si">Sí, tengo material para subir</option>
+          <option value="parcial">Algunas cosas, necesito completar</option>
+          <option value="no">No, necesito usar material de stock</option>
+        </select>
+      </div>
+      <div class="conditional-field" id="uploadSection">
+        <div class="warning-box">
+          ⚠️ Los archivos adjuntos NO se envían por este formulario. Por favor, envía tu material gráfico por email a <strong>jcguerrero500@gmail.com</strong> o por WhatsApp después de enviar este brief. Indica el tipo de cada archivo.
+        </div>
+        <div id="fileUploads">
+          <div class="file-upload-row">
+            <input type="file" name="graphic_file_0" disabled style="opacity:0.5; cursor:not-allowed;">
+            <select name="graphic_type_0" disabled style="opacity:0.5; cursor:not-allowed;">
+              <option value="">Tipo de material</option>
+              <option value="logo">Logo / Identidad</option>
+              <option value="fotos">Fotografías</option>
+              <option value="videos">Videos</option>
+              <option value="iconos">Iconos / Ilustraciones</option>
+              <option value="documentos">Documentos de marca</option>
+              <option value="otro">Otro</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- FUNCIONALIDADES -->
+      <div class="form-group">
+        <label>Funcionalidades especiales requeridas</label>
+        <div class="checkbox-group" id="featuresGroup">
+          <label class="checkbox-item"><input type="checkbox" name="features" value="chat"><span>Chat en vivo</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="features" value="reservas"><span>Reservas / Citas</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="features" value="calculadora"><span>Calculadora / Cotizador</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="features" value="mapa"><span>Mapa interactivo</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="features" value="pagos"><span>Pasarela de pagos</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="features" value="newsletter"><span>Newsletter / Email marketing</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="features" value="multilang"><span>Multi-idioma</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="features" value="buscador"><span>Buscador interno</span></label>
+          <label class="checkbox-item" data-other="true"><input type="checkbox" name="features" value="otro"><span>Otro</span></label>
+        </div>
+      </div>
+      <div class="conditional-field" id="featuresOtherField">
+        <label>¿Qué otra funcionalidad necesitas?</label>
+        <input type="text" name="features_other_desc" placeholder="Ej: Sistema de membresías, foro de comunidad, integración con WhatsApp Business...">
+      </div>
+    </div>
+
+    <!-- SECCIÓN 4: DISEÑO -->
+    <div class="section-card">
+      <div class="section-title">
+        <div class="section-icon">🎨</div>
+        4. Diseño y Estética
+      </div>
+
+      <!-- MANUAL DE MARCA -->
+      <div class="form-group">
+        <label>¿Tienes manual de marca o guía de estilo?</label>
+        <div class="info-box">
+          📘 Es un documento que define los colores oficiales, tipografías, usos correctos del logo, tono de voz y elementos visuales de tu marca. Si no lo tienes, podemos crear uno básico como parte del proyecto.
+        </div>
+        <select name="brand_guide" id="brandGuide">
+          <option value="">Seleccionar</option>
+          <option value="si">Sí, tengo manual completo</option>
+          <option value="parcial">Tengo logo y colores básicos</option>
+          <option value="no">No tengo nada, necesito crearlo</option>
+        </select>
+      </div>
+      <div class="conditional-field" id="brandGuideUpload">
+        <div class="warning-box">
+          ⚠️ Los archivos adjuntos NO se envían por este formulario. Por favor, envía tu manual de marca por email a <strong>jcguerrero500@gmail.com</strong> o por WhatsApp después de enviar este brief.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>URLs de sitios que te gusten como referencia (separa con comas)</label>
+        <textarea name="refs_like" placeholder="https://ejemplo1.com, https://ejemplo2.com — y explica qué te gusta de cada uno"></textarea>
+        <div class="hint">Mínimo 2 referencias ayudan mucho a entender tu estilo.</div>
+      </div>
+      <div class="form-group">
+        <label>¿Hay sitios que NO quieras parecerte?</label>
+        <input type="text" name="refs_dislike" placeholder="Ej: No quiero que se vea como un sitio de 2010 con mucho texto">
+      </div>
+      <div class="form-group">
+        <label>Estilo visual preferido</label>
+        <div class="checkbox-group" id="styleGroup">
+          <label class="checkbox-item"><input type="checkbox" name="style" value="minimalista"><span>Minimalista</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="style" value="corporativo"><span>Corporativo / Serio</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="style" value="moderno"><span>Moderno / Trendy</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="style" value="elegante"><span>Elegante / Premium</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="style" value="colorido"><span>Colorido / Vibrante</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="style" value="jugueton"><span>Juguetón / Creativo</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="style" value="dark"><span>Modo oscuro preferido</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 5: TÉCNICO -->
+    <div class="section-card">
+      <div class="section-title">
+        <div class="section-icon">⚙️</div>
+        5. Técnico y Funcional
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label>Dispositivo prioritario</label>
+          <select name="device_priority">
+            <option value="responsive">Responsive (todos los dispositivos)</option>
+            <option value="mobile">Móvil primero</option>
+            <option value="desktop">Escritorio primero</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>¿Tienes hosting y dominio?</label>
+          <select name="hosting" id="hostingSelect">
+            <option value="">Seleccionar</option>
+            <option value="si">Sí, ya están contratados</option>
+            <option value="no">No, necesito recomendación</option>
+            <option value="no_seguro">No estoy seguro</option>
+          </select>
+        </div>
+      </div>
+      <div class="conditional-field" id="hostingDetails">
+        <div class="two-col">
+          <div class="form-group">
+            <label>Dominio (URL)</label>
+            <input type="text" name="domain_url" placeholder="Ej: www.miempresa.com">
+          </div>
+          <div class="form-group">
+            <label>Proveedor de hosting</label>
+            <input type="text" name="hosting_provider" placeholder="Ej: Hostinger, GoDaddy, AWS...">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>¿Tienes acceso al panel de control (cPanel, FTP, etc.)?</label>
+          <select name="hosting_access">
+            <option value="si">Sí, tengo acceso</option>
+            <option value="no">No, necesito recuperarlo</option>
+            <option value="tercero">Lo maneja un tercero</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>¿Necesitas integraciones con herramientas?</label>
+        <div class="checkbox-group" id="integrationsGroup">
+          <label class="checkbox-item"><input type="checkbox" name="integrations" value="crm"><span>CRM</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="integrations" value="analytics"><span>Analytics</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="integrations" value="social"><span>Redes sociales</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="integrations" value="email"><span>Email marketing</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="integrations" value="maps"><span>Google Maps</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="integrations" value="calendar"><span>Calendario</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="integrations" value="otro"><span>Otro</span></label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>¿Hay requisitos legales o de accesibilidad?</label>
+        <div class="checkbox-group" id="legalGroup">
+          <label class="checkbox-item"><input type="checkbox" name="legal" value="wcag"><span>WCAG</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="legal" value="gdpr"><span>GDPR</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="legal" value="cookies"><span>Cookies</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="legal" value="lgpd"><span>LGPD</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="legal" value="ccpa"><span>CCPA</span></label>
+          <label class="checkbox-item"><input type="checkbox" name="legal" value="ninguno"><span>Ninguno</span></label>
+        </div>
+        <div class="hint">💡 Si operas en Europa, GDPR + Cookies son casi siempre obligatorios.</div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 6: ALCANCE -->
+    <div class="section-card">
+      <div class="section-title">
+        <div class="section-icon">📅</div>
+        6. Alcance y Tiempos
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label>Fecha límite deseada</label>
+          <input type="date" name="deadline">
+        </div>
+        <div class="form-group">
+          <label>¿El proyecto incluye solo maquetación o también diseño gráfico desde cero?</label>
+          <select name="scope">
+            <option value="maquetacion">Solo maquetación (ya tengo diseño)</option>
+            <option value="diseno_maquetacion">Diseño + maquetación completo</option>
+            <option value="no_seguro">No estoy seguro, necesito asesoría</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Presupuesto</label>
+        <div class="budget-section">
+          <div class="budget-row">
+            <select name="currency" class="currency-select">
+              <option value="COP">COP</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="MXN">MXN</option>
+              <option value="ARS">ARS</option>
+              <option value="CLP">CLP</option>
+              <option value="PEN">PEN</option>
+              <option value="BRL">BRL</option>
+            </select>
+            <select name="budget" class="amount-select">
+              <option value="">Prefiero no decir</option>
+              <option value="500-1500">500 - 1,500</option>
+              <option value="1500-5000">1,500 - 3,000</option>
+              <option value="5000-10000">3,000 - 5,000</option>
+              <option value="10000-25000">5,000 - 10,000</option>
+              <option value="25000+">10,000+</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>¿Quién se encargará del mantenimiento posterior?</label>
+        <select name="maintenance">
+          <option value="cliente">Yo / mi equipo</option>
+          <option value="developer">El desarrollador (tú)</option>
+          <option value="no_seguro">Aún no lo sé</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Notas adicionales o requerimientos especiales</label>
+        <textarea name="notes" placeholder="Cualquier detalle extra que quieras compartir..."></textarea>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-submit">📤 Enviar brief</button>
+  </form>
+
+  <div class="success-panel" id="successPanel">
+    <h2>✅ Brief enviado correctamente</h2>
+    <p>Gracias por completar el cuestionario.</p>
+    <p>Te contactaremos pronto para continuar con tu proyecto.</p>
+  </div>
+</div>
+
+<script>
+  // Checkbox toggle visual
+  document.querySelectorAll('.checkbox-group').forEach(group => {
+    group.addEventListener('click', e => {
+      const item = e.target.closest('.checkbox-item');
+      if (!item) return;
+      const cb = item.querySelector('input');
+      cb.checked = !cb.checked;
+      item.classList.toggle('selected', cb.checked);
+      updateProgress();
+      if (item.dataset.other === 'true') {
+        document.getElementById('featuresOtherField').classList.toggle('visible', cb.checked);
+      }
+      if (item.dataset.otherSections === 'true') {
+        document.getElementById('sectionsOtherField').classList.toggle('visible', cb.checked);
+      }
+    });
+  });
+
+  document.getElementById('graphicsReady').addEventListener('change', function() {
+    document.getElementById('uploadSection').classList.toggle('visible', this.value === 'si');
+    updateProgress();
+  });
+
+  document.getElementById('contentReady').addEventListener('change', function() {
+    document.getElementById('contentUploadField').classList.toggle('visible', this.value === 'si');
+    updateProgress();
+  });
+
+  document.getElementById('brandGuide').addEventListener('change', function() {
+    document.getElementById('brandGuideUpload').classList.toggle('visible', this.value === 'si');
+    updateProgress();
+  });
+
+  document.getElementById('hostingSelect').addEventListener('change', function() {
+    document.getElementById('hostingDetails').classList.toggle('visible', this.value === 'si');
+    updateProgress();
+  });
+
+  let fileCount = 1;
+  function addFileUpload() {
+    const container = document.getElementById('fileUploads');
+    const row = document.createElement('div');
+    row.className = 'file-upload-row';
+    row.innerHTML = `
+      <input type="file" name="graphic_file_${fileCount}" disabled style="opacity:0.5; cursor:not-allowed;">
+      <select name="graphic_type_${fileCount}" disabled style="opacity:0.5; cursor:not-allowed;">
+        <option value="">Tipo de material</option>
+        <option value="logo">Logo / Identidad</option>
+        <option value="fotos">Fotografías</option>
+        <option value="videos">Videos</option>
+        <option value="iconos">Iconos / Ilustraciones</option>
+        <option value="documentos">Documentos de marca</option>
+        <option value="otro">Otro</option>
+      </select>
+    `;
+    container.appendChild(row);
+    fileCount++;
+  }
+
+  const form = document.getElementById('briefForm');
+  const progressFill = document.getElementById('progressFill');
+  const progressText = document.getElementById('progressText');
+
+  function updateProgress() {
+    const inputs = form.querySelectorAll('input:not([type="file"]), textarea, select');
+    let filled = 0;
+    inputs.forEach(inp => {
+      if (inp.type === 'checkbox') {
+        if (inp.checked) filled++;
+      } else if (inp.value.trim()) {
+        filled++;
+      }
+    });
+    const total = inputs.length;
+    const pct = Math.round((filled / total) * 100);
+    progressFill.style.width = pct + '%';
+    progressText.textContent = pct + '% completado';
+  }
+
+  form.addEventListener('input', updateProgress);
+  form.addEventListener('change', updateProgress);
+
+  // Manejar envío a Formspree
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const formData = new FormData(form);
+
+    // Convertir checkboxes múltiples a strings
+    const sections = [];
+    const features = [];
+    const style = [];
+    const integrations = [];
+    const legal = [];
+
+    formData.forEach((value, key) => {
+      if (key === 'sections') sections.push(value);
+      if (key === 'features') features.push(value);
+      if (key === 'style') style.push(value);
+      if (key === 'integrations') integrations.push(value);
+      if (key === 'legal') legal.push(value);
+    });
+
+    // Reemplazar arrays con strings
+    const cleanData = new FormData();
+    formData.forEach((value, key) => {
+      if (!['sections','features','style','integrations','legal'].includes(key)) {
+        cleanData.append(key, value);
+      }
+    });
+    cleanData.append('sections', sections.join(', '));
+    cleanData.append('features', features.join(', '));
+    cleanData.append('style', style.join(', '));
+    cleanData.append('integrations', integrations.join(', '));
+    cleanData.append('legal', legal.join(', '));
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: cleanData,
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (response.ok) {
+        form.style.display = 'none';
+        document.getElementById('successPanel').style.display = 'block';
+        document.getElementById('successPanel').scrollIntoView({ behavior: 'smooth' });
+      } else {
+        alert('Hubo un error al enviar el formulario. Por favor intenta de nuevo.');
+      }
+    } catch (error) {
+      alert('Error de conexión. Por favor verifica tu internet e intenta de nuevo.');
+    }
+  });
+
+  updateProgress();
+</script>
+
+</body>
+</html>
